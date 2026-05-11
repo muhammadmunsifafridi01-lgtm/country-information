@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country Profile Dashboard</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --surface-strong: #eef3fb;
+            --text: #102a43;
+            --muted: #52606d;
+            --primary: #3b82f6;
+            --primary-soft: #dbeafe;
+            --border: #d9e2ec;
+            --shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .page {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+            gap: 24px;
+            padding: 24px;
+        }
+
+        .sidebar {
+            background: #0f172a;
+            color: white;
+            border-radius: 28px;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .sidebar p {
+            color: #cbd5e1;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .nav-links {
+            display: grid;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            display: block;
+            padding: 12px 16px;
+            border-radius: 16px;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        .sidebar .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 22px;
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 2.5vw, 2.8rem);
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            max-width: 700px;
+        }
+
+        .search-card {
+            display: flex;
+            width: 100%;
+            max-width: 420px;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-card input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            color: var(--text);
+            background: transparent;
+        }
+
+        .search-card button {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 18px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 26px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 1.2rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .stat {
+            background: var(--surface-strong);
+            border-radius: 20px;
+            padding: 18px;
+            min-height: 88px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.35rem;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .section-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 14px;
+        }
+
+        .section-list li {
+            display: grid;
+            gap: 6px;
+            padding: 16px;
+            border-radius: 18px;
+            background: #f8fafc;
+        }
+
+        .section-list li strong {
+            color: var(--text);
+        }
+
+        .inline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .flag {
+            width: 100%;
+            border-radius: 20px;
+            margin-top: 12px;
+            object-fit: cover;
+        }
+
+        @media (max-width: 1024px) {
+            .page {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+        }
+
+        @media (max-width: 720px) {
+            header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-card {
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">Country Hub</div>
+                <p>Enter a country name to view official details, geography, economy and more.</p>
+            </div>
+            <div class="nav-links">
+                <a href="#overview" class="active">Overview</a>
+                <a href="#government">Government</a>
+                <a href="#infrastructure">Infrastructure</a>
+                <a href="#military">Military</a>
+                <a href="#sports">Sports</a>
+                <a href="#province">Provinces</a>
+                <a href="#economy">Economy</a>
+                <a href="#assembly">Assembly</a>
+            </div>
+            <div class="card">
+                <h2>Quick tip</h2>
+                <p>Search any country and the page will show API-driven details. Use the sidebar to jump to each section.</p>
+            </div>
+        </aside>
+
+        <main>
+            <header>
+                <div>
+                    <h1>Country Profile Dashboard</h1>
+                    <p>Use the search box to load country details from Rest Countries API. The page displays official, geographic, and economic data.</p>
+                </div>
+                <div class="search-card">
+                    <input id="country-input" type="text" placeholder="Enter a country name" />
+                    <button id="search-btn">Search</button>
+                </div>
+            </header>
+
+            <section id="overview" class="card">
+                <h2>Overview</h2>
+                <div class="stats">
+                    <div class="stat">
+                        <strong id="official-name">—</strong>
+                        <span>Official name</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="capital-name">—</strong>
+                        <span>Capital city</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="population">—</strong>
+                        <span>Population</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="area">—</strong>
+                        <span>Area (km²)</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="region">—</strong>
+                        <span>Region</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="currency">—</strong>
+                        <span>Currency</span>
+                    </div>
+                </div>
+                <img id="flag" class="flag" alt="Country flag" src="" />
+            </section>
+
+            <div class="grid">
+                <section id="government" class="card">
+                    <h2>Government</h2>
+                    <ul class="section-list">
+                        <li><strong>Official name:</strong> <span id="gov-official-name">—</span></li>
+                        <li><strong>Common name:</strong> <span id="gov-common-name">—</span></li>
+                        <li><strong>UN member:</strong> <span id="un-member">—</span></li>
+                        <li><strong>Independence:</strong> <span id="independent">—</span></li>
+                        <li><strong>Head of state:</strong> <span id="head-of-state">Not available</span></li>
+                    </ul>
+                </section>
+
+                <section id="infrastructure" class="card">
+                    <h2>Infrastructure</h2>
+                    <ul class="section-list">
+                        <li><strong>Alpha-2 code:</strong> <span id="alpha2">—</span></li>
+                        <li><strong>Alpha-3 code:</strong> <span id="alpha3">—</span></li>
+                        <li><strong>Internet TLD:</strong> <span id="tld">—</span></li>
+                        <li><strong>Timezones:</strong> <span id="timezones">—</span></li>
+                        <li><strong>Start of week:</strong> <span id="start-of-week">—</span></li>
+                    </ul>
+                </section>
+
+                <section id="military" class="card">
+                    <h2>Geography</h2>
+                    <ul class="section-list">
+                        <li><strong>Continent(s):</strong> <span id="continents">—</span></li>
+                        <li><strong>Region:</strong> <span id="subregion">—</span></li>
+                        <li><strong>Border countries:</strong> <span id="borders">—</span></li>
+                        <li><strong>Driving side:</strong> <span id="driving-side">—</span></li>
+                        <li><strong>Postal code format:</strong> <span id="postal-code">—</span></li>
+                    </ul>
+                </section>
+            </div>
+
+            <section id="sports" class="card">
+                <h2>Additional Details</h2>
+                <div class="inline-grid">
+                    <div class="card">
+                        <h2>Languages</h2>
+                        <p id="languages">—</p>
+                    </div>
+                    <div class="card">
+                        <h2>Currencies</h2>
+                        <p id="currencies">—</p>
+                    </div>
+                    <div class="card">
+                        <h2>Demonyms</h2>
+                        <p id="demonyms">—</p>
+                    </div>
+                    <div class="card">
+                        <h2>Gini Index</h2>
+                        <p id="gini">—</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="province" class="card">
+                <h2>Provinces / States</h2>
+                <p id="provinces">Not available from API</p>
+            </section>
+
+            <section id="economy" class="card">
+                <h2>Economy</h2>
+                <ul class="section-list">
+                    <li><strong>Population density:</strong> <span id="density">—</span></li>
+                    <li><strong>Area rank:</strong> <span id="area-rank">—</span></li>
+                </ul>
+            </section>
+
+            <section id="assembly" class="card">
+                <h2>Assembly</h2>
+                <ul class="section-list">
+                    <li><strong>ISO codes:</strong> <span id="iso-codes">—</span></li>
+                    <li><strong>Google Maps:</strong> <a id="maps-link" href="#" target="_blank">Open map</a></li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const formatNumber = (value) => new Intl.NumberFormat().format(value);
+
+        const setText = (id, value) => {
+            const element = document.getElementById(id);
+            if (!element) return;
+            element.textContent = value ?? '—';
+        };
+
+        const setLink = (id, href, text) => {
+            const element = document.getElementById(id);
+            if (!element) return;
+            element.href = href || '#';
+            element.textContent = text || 'Open map';
+        };
+
+        const parseObjectValues = (obj, joiner = ', ') => {
+            if (!obj) return '—';
+            return Object.values(obj).join(joiner);
+        };
+
+        const updateCountry = (country) => {
+            const name = country.name || {};
+            const flags = country.flags || {};
+            const maps = country.maps || {};
+            const codes = country.cca2 && country.cca3 ? `${country.cca2} / ${country.cca3}` : '—';
+
+            setText('official-name', name.official || '—');
+            setText('capital-name', country.capital ? country.capital[0] : '—');
+            setText('population', country.population ? formatNumber(country.population) : '—');
+            setText('area', country.area ? `${formatNumber(country.area)} km²` : '—');
+            setText('region', country.region || '—');
+            setText('currency', country.currencies ? Object.values(country.currencies)[0].name : '—');
+            document.getElementById('flag').src = flags.png || '';
+            document.getElementById('flag').alt = `${name.common || 'Country'} flag`;
+
+            setText('gov-official-name', name.official || '—');
+            setText('gov-common-name', name.common || '—');
+            setText('un-member', country.unMember ? 'Yes' : 'No');
+            setText('independent', country.independent ? 'Yes' : 'No');
+            setText('head-of-state', 'Not available');
+
+            setText('alpha2', country.cca2 || '—');
+            setText('alpha3', country.cca3 || '—');
+            setText('tld', country.tld ? country.tld.join(', ') : '—');
+            setText('timezones', country.timezones ? country.timezones.join(', ') : '—');
+            setText('start-of-week', country.startOfWeek || '—');
+
+            setText('continents', country.continents ? country.continents.join(', ') : '—');
+            setText('subregion', country.subregion || '—');
+            setText('borders', country.borders ? country.borders.join(', ') : 'None');
+            setText('driving-side', country.car ? country.car.side : '—');
+            setText('postal-code', country.postalCode ? country.postalCode.format : '—');
+
+            setText('languages', parseObjectValues(country.languages));
+            setText('currencies', country.currencies ? Object.values(country.currencies).map(c => c.name).join(', ') : '—');
+            setText('demonyms', country.demonyms ? parseObjectValues(country.demonyms) : '—');
+            setText('gini', country.gini ? Object.values(country.gini).pop() : '—');
+
+            setText('provinces', 'Not available from API');
+            setText('density', country.area && country.population ? `${Math.round(country.population / country.area)} per km²` : '—');
+            setText('area-rank', 'Not available');
+            setText('iso-codes', codes);
+            setLink('maps-link', maps.googleMaps || '#', maps.googleMaps ? 'Open map' : 'Not available');
+        };
+
+        const loadCountry = (countryName) => {
+            fetch(`https://restcountries.com/v3.1/name/${countryName}`)
+                .then((response) => {
+                    if (!response.ok) throw new Error('Country not found');
+                    return response.json();
+                })
+                .then((data) => updateCountry(data[0]))
+                .catch(() => alert('Country not found. Please enter a valid country name.'));
+        };
+
+        document.getElementById('search-btn').addEventListener('click', () => {
+            const countryName = document.getElementById('country-input').value.trim();
+            if (countryName) loadCountry(countryName);
+        });
+
+        document.getElementById('country-input').addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                document.getElementById('search-btn').click();
+            }
+        });
+    </script>
+</body>
+</html>
